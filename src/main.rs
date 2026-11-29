@@ -165,6 +165,11 @@ fn shot(args: &[String]) -> i32 {
         // вид не выложен (машина без экрана входа): вид шелла
         v = std::fs::read_to_string(nemo_px::paths::shell_settings()).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or(serde_json::Value::Null);
     }
+    if !v.is_object() {
+        // ни вида экрана входа, ни настроек шелла: пустой вид, иначе «animations: false» ниже не запишется и снимок поймает
+        // первый кадр появления — сплошной чёрный (так выглядели все десять картинок на машине без look.json)
+        v = serde_json::json!({});
+    }
     if let Some(o) = v.as_object_mut() {
         o.insert("animations".into(), false.into());
         if !lang.is_empty() {
